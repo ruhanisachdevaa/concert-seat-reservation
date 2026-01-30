@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Concert Seat Reservation System</title>
+
+    <!-- =========================
+         BASIC STYLING (CSS)
+         ========================= -->
+    <style>
+        /* Page styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        /* =========================
+           SEAT GRID (10x10)
+           ========================= */
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr); /* 10 columns */
+            gap: 8px;
+            max-width: 400px;
+            margin: 0 auto 20px;
+        }
+
+        /* Common seat styling */
+        .seat {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Seat states */
+        .available {
+            background-color: green;
+        }
+
+        .selected {
+            background-color: blue;
+        }
+
+        .sold-out {
+            background-color: grey;
+            cursor: not-allowed;
+        }
+
+        /* =========================
+           SHAKE ANIMATION (ERROR)
+           ========================= */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        /* Error message */
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            height: 20px; /* keeps space even when hidden */
+        }
+
+        /* =========================
+           CHECKOUT SECTION
+           ========================= */
+        .checkout {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Concert Seat Reservation</h1>
+
+<!-- =========================
+     SEAT GRID CONTAINER
+     ========================= -->
+<div class="seat-grid" id="seatGrid">
+    <!-- Seats will be created by JavaScript -->
+</div>
+
+<!-- Error message shown when clicking sold-out seat -->
+<div class="error-message" id="errorMsg"></div>
+
+<!-- =========================
+     CHECKOUT SECTION
+     ========================= -->
+<div class="checkout">
+    <p>Total Seats Selected: <strong id="seatCount">0</strong></p>
+    <p>Total Price: <strong>$<span id="totalPrice">0</span></strong></p>
+    <button id="checkoutBtn">Checkout</button>
+</div>
+
+<!-- =========================
+     JAVASCRIPT LOGIC
+     ========================= -->
+<script>
+    /* Price per seat */
+    const SEAT_PRICE = 50;
+
+    /* Get HTML elements */
+    const seatGrid = document.getElementById("seatGrid");
+    const seatCountText = document.getElementById("seatCount");
+    const totalPriceText = document.getElementById("totalPrice");
+    const errorMsg = document.getElementById("errorMsg");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    let selectedSeats = 0;
+
+    /* =========================
+       CREATE 100 SEATS
+       ========================= */
+    const seats = [];
+
+    for (let i = 0; i < 100; i++) {
+        const seat = document.createElement("div");
+        seat.classList.add("seat", "available");
+        seatGrid.appendChild(seat);
+        seats.push(seat);
+    }
+
+    /* =========================
+       RANDOMLY MARK 12 SEATS AS SOLD-OUT
+       ========================= */
+    let soldOutCount = 0;
+    while (soldOutCount < 12) {
+        const randomIndex = Math.floor(Math.random() * 100);
+        const seat = seats[randomIndex];
+
+        if (!seat.classList.contains("sold-out")) {
+            seat.classList.remove("available");
+            seat.classList.add("sold-out");
+            soldOutCount++;
+        }
+    }
+
+    /* =========================
+       CLICK HANDLING FOR SEATS
+       ========================= */
+    seats.forEach(seat => {
+        seat.addEventListener("click", () => {
+
+            /* If seat is SOLD OUT */
+            if (seat.classList.contains("sold-out")) {
+                seat.classList.add("shake");
+                errorMsg.textContent = "Error: Seat already reserved.";
+
+                setTimeout(() => {
+                    seat.classList.remove("shake");
+                }, 400);
+
+                return;
+            }
+
+            /* Toggle seat selection */
+            if (seat.classList.contains("selected")) {
+                seat.classList.remove("selected");
+                seat.classList.add("available");
+                selectedSeats--;
+            } else {
+                seat.classList.remove("available");
+                seat.classList.add("selected");
+                selectedSeats++;
+            }
+
+            updateCheckout();
+            errorMsg.textContent = "";
+        });
+    });
+
+    /* =========================
+       UPDATE CHECKOUT DETAILS
+       ========================= */
+    function updateCheckout() {
+        seatCountText.textContent = selectedSeats;
+        totalPriceText.textContent = selectedSeats * SEAT_PRICE;
+    }
+
+    /* =========================
+       CHECKOUT BUTTON
+       ========================= */
+    checkoutBtn.addEventListener("click", () => {
+        const totalAmount = selectedSeats * SEAT_PRICE;
+        alert(`Total amount for ${selectedSeats} seats is $${totalAmount}. Proceed to pay?`);
+    });
+</script>
+
+</body>
+</html>
